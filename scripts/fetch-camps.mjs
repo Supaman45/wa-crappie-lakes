@@ -106,7 +106,7 @@ async function ridbCamps() {
     const y = +f.FacilityLatitude, x = +f.FacilityLongitude;
     if (!y || !x || y < BOX.s || y > BOX.n || x < BOX.w || x > BOX.e) continue;
     if (!/camp/i.test(f.FacilityTypeDescription || '')) continue;
-    if (f.Enabled === false) continue;
+    if (f.Enabled === false || NOT_CAMP.test(f.FacilityName || '')) continue;
     out.set(String(f.FacilityID), { n: String(f.FacilityName || '').trim(), y, x, a: agencyOf(orgs[f.ParentOrgID]) || 'Federal', r: f.Reservable ? 1 : 0, g: /group/i.test(f.FacilityName || '') ? 1 : 0, id: String(f.FacilityID) });
   }
   try {
@@ -120,7 +120,12 @@ async function ridbCamps() {
   return [...out.values()];
 }
 
-const title = s => (s === s.toUpperCase() ? s.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()) : s);
+// RIDB names carry the forest and state: "South Fork Group Site - Wenatchee NF (WA)", "West Park (Or)".
+const title = s => (s === s.toUpperCase() ? s.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()) : s)
+  .replace(/\s*\((?:[^()]*,\s*)?(?:OR|WA|Or|Wa|Oregon|Washington)\)\s*$/, '')
+  .replace(/\s+-\s+[A-Za-z .-]+ (?:NF|National Forest)\s*$/, '').trim();
+// Bookable things that are not a place to pitch a tent with a boat trailer.
+const NOT_CAMP = /lookout|cabin|guard station|yurt|horse camp|ranger station|\bhut\b|shelter|backcountry|hike.?in|trail camp|boat.?in|wilderness permit/i;
 
 async function main() {
   const [stateOf, osm, ridb] = [await stateFinder(), await osmCamps(), await ridbCamps()];
@@ -141,7 +146,7 @@ async function main() {
     const name = (t.name || '').trim();
     if (!name || !y || !x) continue;
     if (/^(private|no)$/.test(t.access || '') || t.backcountry === 'yes' || t.impromptu === 'yes') continue;
-    if (/backcountry|hike.?in|trail camp|boat.?in|horse camp/i.test(name)) continue;
+    if (NOT_CAMP.test(name)) continue;
     const c = { n: name, y, x, a: agencyOf(`${t.operator || ''} ${t['operator:type'] || ''} ${t.owner || ''} ${name}`), g: t.group_only === 'yes' || /group/i.test(name) ? 1 : 0, r: /^(yes|required|recommended)$/.test(t.reservation || '') ? 1 : 0 };
     if (t.fee === 'yes') c.f = 1; else if (t.fee === 'no') c.f = 0;
     const w = t.website || t['contact:website'];
