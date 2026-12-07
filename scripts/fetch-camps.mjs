@@ -152,6 +152,9 @@ async function main() {
     if (!name || !y || !x) continue;
     if (/^(private|no)$/.test(t.access || '') || t.backcountry === 'yes' || t.impromptu === 'yes') continue;
     if (NOT_CAMP.test(name)) continue;
+    // Member camps and nameless pads: church retreats, scout camps, clubs, "Group Camp 2".
+    if (/retreat|league|scout|bible|church|youth camp|\bclub\b|members|summer camp|camp fire/i.test(name) || /^(members|permit|customers)$/.test(t.access || '') || t.scout === 'yes') continue;
+    if (/^(primitive |walk.?in |overflow )?(group )?(camp|campground|camp ?site|camping|camping area)( ?#?\d+| [a-z])?$/i.test(name)) continue;
     const c = { n: name, y, x, a: agencyOf(`${t.operator || ''} ${t['operator:type'] || ''} ${t.owner || ''} ${name}`), g: t.group_only === 'yes' || /group/i.test(name) ? 1 : 0, r: /^(yes|required|recommended)$/.test(t.reservation || '') ? 1 : 0 };
     if (t.fee === 'yes') c.f = 1; else if (t.fee === 'no') c.f = 0;
     const w = t.website || t['contact:website'];
