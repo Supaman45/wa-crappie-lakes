@@ -474,3 +474,9 @@ Found in the Dec 7 security pass. Oregon lakes arrived in v3.13.0 but the place 
 - /api/geocode and the in-app fallback now search a box that covers Washington and Oregon. The box also takes in a strip of Idaho, so the lookup reads the state on each result and keeps only Washington or Oregon. Oregon results are labeled with ", OR" because Salem, Vancouver and Aurora exist on both sides of the river.
 - The lookup's User-Agent no longer carries a personal email address. The repo is public. It now names the app and wafishfinder.app.
 - Reviewed against REVIEW.md by a separate agent before shipping. It caught the Idaho strip and a loose "Oregon" text match, both fixed. It also flagged the email in the push setup file, which is on a branch waiting for a yes.
+
+## Security follow-ups (Dec 7, 2026)
+
+- Migration `catch_photos_size_and_type_limits`: the catch-photos bucket now rejects files over 10 MB and anything that is not a JPEG, PNG, WebP or HEIC image. The bucket was empty and the app uploads compressed JPEGs, so nothing existing is affected. Advisors rerun after: no new findings.
+- Branch `fix/push-contact` replaces the hard-coded email in the push setup fallback with the site address. It touches push, so it waits for Seri's yes before merging.
+- Still open: make the GitHub repo private (owner-only setting), leaked-password protection (Supabase dashboard), who may create invite codes, and the `star` bucket, which holds one HTML file from Aug 10 and was left alone.
