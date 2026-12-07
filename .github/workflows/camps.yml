@@ -1,0 +1,54 @@
+name: Campground data
+
+# Rebuilds src/data/camps.json from OpenStreetMap and the federal RIDB export and commits it.
+# Runs when the fetch script changes, monthly, or by hand from the Actions tab.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/fetch-camps.mjs
+      - .github/workflows/camps.yml
+  schedule:
+    - cron: '41 11 5 * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: camps-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Download the RIDB export (optional)
+        continue-on-error: true
+        run: |
+          mkdir -p ridb && cd ridb
+          for u in \
+            https://ridb.recreation.gov/downloads/RIDBFullExport_V1_JSON.zip \
+            https://ridb.recreation.gov/downloads/RIDBFullExport_v1_JSON.zip ; do
+            if curl -fsSL --retry 2 -A "pnw-fish-camp data build" -o ridb.zip "$u"; then
+              unzip -o -j -q ridb.zip 'Facilities_API_v1.json' 'Campsites_API_v1.json' 'Organizations_API_v1.json' || unzip -o -j -q ridb.zip
+              break
+            fi
+          done
+          ls -la || true
+      - name: Build camps
+        run: node --max-old-space-size=8192 scripts/fetch-camps.mjs
+      - name: Commit if changed
+        if: always()
+        run: |
+          rm -rf ridb
+          git add src/data/camps.json src/data/camps.meta.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: refresh campgrounds from OpenStreetMap and RIDB"
+          git push origin HEAD:${{ github.ref_name }}
