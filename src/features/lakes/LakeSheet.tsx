@@ -60,7 +60,7 @@ export function LakeSheet({ lake }: { lake: Lake }) {
 
   // Trails only load when you ask for them. Opening a lake should not fire an Overpass query.
   const wantTrails = lake.kind === 'high' || !lake.ramp;
-  const [camps, setCamps] = useState<{ camp: Camp; edge: number }[]>([]);
+  const [camps, setCamps] = useState<{ camp: Camp; edge: number; where: string }[]>([]);
   useEffect(() => {
     let live = true;
     setCamps([]);
@@ -261,13 +261,13 @@ export function LakeSheet({ lake }: { lake: Lake }) {
         <div className="section">
           <h3>Camps nearby <small>{camps.length} closest</small></h3>
           <div className="list">
-            {camps.map(({ camp, edge }) => {
+            {camps.map(({ camp, where }) => {
               const link = campLink(camp);
               return (
                 <div key={`${camp.name}${camp.lat}`} className="item" style={{ cursor: 'default' }}>
                   <div style={{ minWidth: 0 }}>
                     <div className="nm">{camp.name}</div>
-                    <div className="sub">{[edge < 0.6 ? 'on the water' : `about ${edge.toFixed(1)} mi from the lake`, campSub(camp)].filter(Boolean).join(' · ')}</div>
+                    <div className="sub">{[where, campSub(camp)].filter(Boolean).join(' · ')}</div>
                     <div className="row" style={{ gap: 8, marginTop: 6, flexWrap: 'wrap' }}>
                       <a className="btn sm" href={dirUrl(camp.lat, camp.lng)} target="_blank" rel="noopener noreferrer"><Icon name="external" size={14} />Directions</a>
                       {link && <a className="btn sm ghost" href={link} target="_blank" rel="noopener noreferrer"><Icon name="external" size={14} />{camp.ridbId ? 'Recreation.gov' : 'Website'}</a>}
@@ -277,7 +277,7 @@ export function LakeSheet({ lake }: { lake: Lake }) {
               );
             })}
           </div>
-          <div className="note" style={{ marginTop: 6 }}>Distances are from the edge of the lake, estimated from its size. Camps can be closed for the season.</div>
+          <div className="note" style={{ marginTop: 6 }}>Distances are estimated from the lake's size, so check the map before you tow. Camps can be closed for the season.</div>
         </div>
       )}
 

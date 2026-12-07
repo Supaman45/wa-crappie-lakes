@@ -458,7 +458,7 @@ textarea.input { min-height: 72px; resize: vertical; }
 /* Trip finder (v3.15) */
 .tf-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .tf-chip { padding: 8px 12px; min-height: 36px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 13.5px; font-weight: 600; }
-.tf-chip.on { background: var(--water-deep); border-color: var(--water-deep); color: #fff; }
+.tf-chip.on { background: var(--water-deep); border-color: var(--water-deep); color: var(--hot-ink); }
 .tf-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--card-shadow); overflow: hidden; }
 .tf-card.open { border-color: var(--water); }
 .tf-head { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 12px; }
@@ -466,12 +466,12 @@ textarea.input { min-height: 72px; resize: vertical; }
 .tf-k { display: block; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .tf-name { display: block; font-family: var(--font-display); font-weight: 700; font-size: 17px; text-transform: uppercase; letter-spacing: .02em; line-height: 1.15; margin-top: 2px; }
 .tf-why { display: block; font-size: 13px; color: var(--muted); margin-top: 3px; }
-.tf-card.best { background: linear-gradient(135deg, var(--hero-a), var(--hero-b)); border-color: transparent; color: #fff; }
-.tf-card.best .tf-score { border-color: transparent; background: rgba(255,255,255,.18); color: #fff; }
-.tf-card.best .tf-k, .tf-card.best .tf-why { color: rgba(255,255,255,.9); }
+.tf-card.best { background: linear-gradient(135deg, var(--hero-a), var(--hero-b)); border-color: transparent; color: var(--hot-ink); }
+.tf-card.best .tf-score { border-color: transparent; background: color-mix(in srgb, var(--hot-ink) 18%, transparent); color: var(--hot-ink); }
+.tf-card.best .tf-k, .tf-card.best .tf-why { color: color-mix(in srgb, var(--hot-ink) 90%, transparent); }
 .tf-body { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--panel); color: var(--ink); border-top: 1px solid var(--line-soft); }
 .tf-campname { font-family: var(--font-display); font-weight: 700; font-size: 16px; }
 .tf-sub { font-size: 13.5px; color: var(--muted); }
 .tf-sub b { color: var(--ink); }
-.tf-flag { font-size: 13.5px; color: var(--ink); background: rgba(217,122,0,.09); border: 1px solid rgba(217,122,0,.3); border-radius: var(--radius-sm); padding: 7px 10px; }
+.tf-flag { font-size: 13.5px; color: var(--ink); background: color-mix(in srgb, var(--amber) 9%, transparent); border: 1px solid color-mix(in srgb, var(--amber) 30%, transparent); border-radius: var(--radius-sm); padding: 7px 10px; }
 .tf-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }

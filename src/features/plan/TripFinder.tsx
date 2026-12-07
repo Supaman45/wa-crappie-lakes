@@ -62,14 +62,14 @@ export function TripFinder() {
         <div className="ck-area" style={{ marginTop: 0 }}>
           <div>
             <div className="ck-k" style={{ marginBottom: 4 }}>How far to drive, one way</div>
-            <div className="ck-seg" role="radiogroup" aria-label="How far to drive">
-              {DRIVES.map(d => <button key={d.label} type="button" role="radio" aria-checked={saved.hours === d.v} className={saved.hours === d.v ? 'on' : ''} onClick={() => update({ hours: d.v })}>{d.label}</button>)}
+            <div className="ck-seg" role="group" aria-label="How far to drive">
+              {DRIVES.map(d => <button key={d.label} type="button" aria-pressed={saved.hours === d.v} className={saved.hours === d.v ? 'on' : ''} onClick={() => update({ hours: d.v })}>{d.label}</button>)}
             </div>
           </div>
           <div>
             <div className="ck-k" style={{ marginBottom: 4 }}>Fish</div>
-            <div className="tf-chips" role="radiogroup" aria-label="Fish">
-              {FISH.map(f => <button key={f.v} type="button" role="radio" aria-checked={saved.fish === f.v} className={`tf-chip${saved.fish === f.v ? ' on' : ''}`} onClick={() => update({ fish: f.v })}>{f.label}</button>)}
+            <div className="tf-chips" role="group" aria-label="Fish">
+              {FISH.map(f => <button key={f.v} type="button" aria-pressed={saved.fish === f.v} className={`tf-chip${saved.fish === f.v ? ' on' : ''}`} onClick={() => update({ fish: f.v })}>{f.label}</button>)}
             </div>
           </div>
           <div>
@@ -114,7 +114,7 @@ export function TripFinder() {
                       <div className="tf-camp">
                         <div className="ck-k">Camp</div>
                         <div className="tf-campname">{t.camp.name}</div>
-                        <div className="tf-sub">{[campSub(t.camp), t.campMi < 0.6 ? 'on the water' : `about ${t.campMi.toFixed(1)} mi from the lake`].filter(Boolean).join(' · ')}</div>
+                        <div className="tf-sub">{[campSub(t.camp), t.campWhere.replace(/^camp /, '')].filter(Boolean).join(' · ')}</div>
                       </div>
                       {t.why.length > 3 && <div className="tf-sub">Also: {t.why.slice(3).join(', ')}.</div>}
                       {t.backup && <div className="tf-sub">Backup water: <b>{t.backup.lake.name}</b>, about {Math.round(t.backup.mi)} mi from camp.</div>}

@@ -26,8 +26,10 @@ export interface TripQuery {
 
 export interface TripIdea {
   lake: Lake; camp: Camp;
-  /** Miles from the camp to the lake's edge, estimated from the lake's size. 0 means on the water. */
+  /** Miles from the camp to the lake's edge, estimated from the lake's size. */
   campMi: number;
+  /** Plain words for where the camp sits: at the lake, near it, or about N miles off. */
+  campWhere: string;
   driveMi: number; driveHr: number;
   score: number;
   /** Short reasons, best first. */
@@ -63,6 +65,25 @@ export function driveEstimate(straightMi: number): { mi: number; hr: number } {
 
 /** A lake's radius in miles if it were a circle. Lake coordinates are the middle, camps sit on the shore. */
 function lakeRadius(l: Lake): number { return Math.sqrt(((l.acres || 0) / 640) / Math.PI); }
+
+const GENERIC = new Set(['lake', 'lakes', 'reservoir', 'pond', 'ponds', 'county', 'state', 'park', 'campground', 'camp', 'group', 'site', 'upper', 'lower', 'north', 'south', 'east', 'west', 'little', 'creek', 'river']);
+const words = (s: string) => s.toLowerCase().replace(/[^a-z ]+/g, ' ').split(' ').filter(w => w.length >= 4 && !GENERIC.has(w));
+
+/**
+ * Where a camp sits relative to a lake. The app only knows the lake's middle and its acreage, so on
+ * a long lake a camp can be inside the lake's circle and still be up a ridge (Lake Chelan and Junior
+ * Point). Only say "at the lake" when the lake is small enough for the circle to be trusted, or the
+ * camp is named after the lake. Otherwise say near, and tell the reader to check the map.
+ */
+export function campSpot(l: Lake, c: Camp): { edge: number; at: boolean; text: string } {
+  const r = lakeRadius(l);
+  const edge = Math.max(0, miles(c.lat, c.lng, l.lat, l.lng) - r);
+  const lw = words(l.name);
+  const named = lw.length > 0 && words(c.name).some(w => lw.includes(w));
+  const at = edge < 0.6 && (r <= 0.75 || named);
+  const text = at ? 'camp at the lake' : edge < 0.6 ? 'camp near the lake, check the map' : `camp about ${edge < 10 ? edge.toFixed(1) : Math.round(edge)} mi from the lake`;
+  return { edge, at, text };
+}
 
 function fishMatch(l: Lake, pick: FishPick): SpeciesId[] {
   if (pick === 'any') return l.sp.filter(s => GAME.includes(s));
@@ -105,15 +126,15 @@ export function findTrips(lakes: Lake[], camps: Camp[], q: TripQuery, limit = 8)
 
     const r = lakeRadius(l);
     const reach = 3 + 2.5 * r;
-    let best: { c: Camp; edge: number; fit: number } | null = null;
+    let best: { c: Camp; edge: number; at: boolean; text: string; fit: number } | null = null;
     for (const c of around(l.lat, l.lng, r > 2.5 ? 3 : 2)) {
       if (c.state !== l.state && miles(c.lat, c.lng, l.lat, l.lng) > 3) continue;
       const d = miles(c.lat, c.lng, l.lat, l.lng);
       if (d > reach) continue;
-      const edge = Math.max(0, d - r);
-      if (edge > 5) continue; // a camp 8 miles off is on some other water
-      const fit = campFit(c, q.wants) - edge * 2;
-      if (!best || fit > best.fit) best = { c, edge, fit };
+      const spot = campSpot(l, c);
+      if (spot.edge > 5) continue; // a camp 8 miles off is on some other water
+      const fit = campFit(c, q.wants) - spot.edge * 2 + (spot.at ? 3 : 0);
+      if (!best || fit > best.fit) best = { c, ...spot, fit };
     }
     if (!best) continue;
     const c = best.c;
@@ -124,16 +145,16 @@ export function findTrips(lakes: Lake[], camps: Camp[], q: TripQuery, limit = 8)
     // Fish, up to 38.
     const game = l.sp.filter(s => GAME.includes(s));
     score += q.fish === 'any' ? 20 : 28;
-    score += Math.min(10, game.length * 2.5);
+    score += Math.min(10, game.length * 1.6);
     why.push(list((q.fish === 'any' ? game : [...match, ...game.filter(s => !match.includes(s))]).map(s => LABEL[s] || s)));
 
-    // Size, up to 14. A weekend wants room to move: 100 acres is fine, 1,000 and up is full marks.
+    // Size, up to 14. A weekend wants room to move: 100 acres is fine, 10,000 and up is full marks.
     const acres = l.acres || 0;
-    score += Math.max(0, Math.min(14, (Math.log10(Math.max(acres, 25)) - 1.4) * 8.75));
+    score += Math.max(0, Math.min(14, (Math.log10(Math.max(acres, 25)) - 1.4) * 5.4));
 
     // Camp distance, up to 18.
-    score += best.edge < 0.6 ? 18 : best.edge < 1.5 ? 14 : best.edge < 3 ? 9 : 5;
-    why.push(best.edge < 0.6 ? 'camp on the water' : `camp about ${best.edge < 10 ? best.edge.toFixed(1) : Math.round(best.edge)} mi from the lake`);
+    score += best.at ? 18 : best.edge < 0.6 ? 12 : best.edge < 1.5 ? 13 : best.edge < 3 ? 9 : 5;
+    why.push(best.text);
 
     // Wants.
     if (q.wants.group) { if (c.group) { score += 7; why.push('group sites'); } else { score -= 9; flags.push('No group site on record at this camp.'); } }
@@ -156,7 +177,7 @@ export function findTrips(lakes: Lake[], camps: Camp[], q: TripQuery, limit = 8)
 
     if (l.state === 'OR') flags.unshift('Oregon water. Each angler needs an Oregon license.');
 
-    ideas.push({ lake: l, camp: c, campMi: best.edge, driveMi: drive.mi, driveHr: drive.hr, score: Math.round(Math.max(1, Math.min(99, score))), why, flags, backup: null });
+    ideas.push({ lake: l, camp: c, campMi: best.edge, campWhere: best.text, driveMi: drive.mi, driveHr: drive.hr, score: Math.round(Math.max(1, Math.min(99, score))), why, flags, backup: null });
   }
 
   ideas.sort((a, b) => b.score - a.score || a.driveHr - b.driveHr);
@@ -174,6 +195,8 @@ export function findTrips(lakes: Lake[], camps: Camp[], q: TripQuery, limit = 8)
     let pick: { lake: Lake; mi: number } | null = null;
     for (const l of lakes) {
       if (l === t.lake || l.kind !== 'lowland' || (l.acres || 0) < 10 || !fishMatch(l, q.fish).length) continue;
+      // Border reservoirs are listed once per state. The same water is not a backup.
+      if (l.name === t.lake.name || miles(l.lat, l.lng, t.lake.lat, t.lake.lng) < Math.max(4, 2 * lakeRadius(t.lake) + 2)) continue;
       if (Math.abs(l.lat - t.camp.lat) > 0.35) continue;
       const mi = miles(t.camp.lat, t.camp.lng, l.lat, l.lng);
       if (mi > 20 || mi < 1) continue;
@@ -185,15 +208,14 @@ export function findTrips(lakes: Lake[], camps: Camp[], q: TripQuery, limit = 8)
 }
 
 /** Campgrounds near one lake, closest to the shore first. Used on the lake sheet. */
-export function campsNear(l: Lake, camps: Camp[], limit = 3): { camp: Camp; edge: number }[] {
-  const r = lakeRadius(l);
-  const out: { camp: Camp; edge: number }[] = [];
+export function campsNear(l: Lake, camps: Camp[], limit = 3): { camp: Camp; edge: number; where: string }[] {
+  const out: { camp: Camp; edge: number; at: boolean; where: string }[] = [];
   for (const c of camps) {
     if (Math.abs(c.lat - l.lat) > 0.3) continue;
-    const edge = Math.max(0, miles(c.lat, c.lng, l.lat, l.lng) - r);
-    if (edge <= 8) out.push({ camp: c, edge });
+    const spot = campSpot(l, c);
+    if (spot.edge <= 8) out.push({ camp: c, edge: spot.edge, at: spot.at, where: spot.text.replace(/^camp /, '') });
   }
-  return out.sort((a, b) => a.edge - b.edge).slice(0, limit);
+  return out.sort((a, b) => (a.at === b.at ? a.edge - b.edge : a.at ? -1 : 1)).slice(0, limit);
 }
 
 export function driveLabel(hr: number): string {
