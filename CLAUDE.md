@@ -23,6 +23,8 @@ Sort each change before you push it:
 - User-visible: features and fixes people will see. Before you push to `main`, hand the request and the diff to a separate reviewer agent, fix the real problems it finds, then ship.
 - Risky: database schema, RLS policies, the invite trigger and auth, push notifications, the `watch` cron, and anything that deletes user data. Push a branch instead: Vercel builds a preview URL (behind Vercel login; share links needed). Have the reviewer agent check it, then wait for Seri's yes before you merge to `main`.
 
+The reviewer checks against `REVIEW.md` at the repo root. Keep that file current when a rule here changes.
+
 When you finish, tell Seri which group the change was in.
 
 ## Stack

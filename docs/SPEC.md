@@ -458,3 +458,11 @@ No app change, so no version bump.
 
 - CLAUDE.md gained a "Review by risk" section. Small changes ship once the build passes. User-visible changes get a separate reviewer agent before they reach main. Risky work (schema, RLS, the invite trigger and auth, push, the watch cron, deleting user data) goes on a preview branch and waits for Seri's yes.
 - .claude/settings.json makes Claude ask before actions that can't be undone: Supabase migrations and SQL on the live database, Vercel promote, rollback and domain changes, sending or trashing email, publishing posts and newsletters. Force pushes are blocked outright. It also sets Fable as the advisor model.
+
+## Review rules and weekly checkup (Dec 7, 2026)
+
+No app change. Two guardrails, plus a security pass before the crew gets invites.
+
+- REVIEW.md at the repo root lists what a reviewer must check: RLS and owner-only writes, the invite gate, no lost catches, permanent lake slugs, no secrets in a public repo, cron and push auth, and the per-change checks (build, version, spec, offline, 390 px, tokens, no innerHTML). CLAUDE.md points to it.
+- A scheduled task, "PNW Fish Camp weekly checkup", runs Thursdays at 7:35 pm Pacific in a fresh cloud session. It builds main, checks the live deploy and runtime errors, calls the app's own /api endpoints (which exercise the WDFW and tribal sources), checks the Oregon lakes Action, and reads the Supabase security advisors. It changes nothing and reports.
+- Security pass findings, Dec 7. Clean: RLS on all 9 tables, writes owner-only, trigger functions not callable from the API, no secrets in git history, 0 npm audit findings, cron writes need the secret. Open items waiting on Seri: the GitHub repo is public and holds his email in two files, storage buckets have no size or file-type limit, any signed-in user can create invite codes, leaked-password protection is off, an unused public bucket named star exists. Also found: /api/geocode is boxed to Washington, so Oregon place names do not resolve.
