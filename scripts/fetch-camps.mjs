@@ -75,16 +75,21 @@ async function stateFinder() {
 async function osmCamps() {
   // A plain box, not state areas: area lookups time out on the public servers. The state outlines below trim the box.
   const q = `[out:json][timeout:180];nwr["tourism"="camp_site"](${BOX.s},${BOX.w},${BOX.n},${BOX.e});out center tags;`;
-  const hosts = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
-  for (let round = 0; round < 2; round++) for (const h of hosts) {
-    try {
-      const r = await fetch(h, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': 'pnw-fish-camp data build (github actions)' }, body: 'data=' + encodeURIComponent(q) });
-      const text = await r.text();
-      if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 160));
-      let j; try { j = JSON.parse(text); } catch { throw new Error('not JSON: ' + text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 200)); }
-      if (!Array.isArray(j.elements) || j.elements.length < 200) throw new Error('only ' + (j.elements?.length ?? 0) + ' elements');
-      return j.elements;
-    } catch (e) { meta.notes.push(`overpass ${new URL(h).host}: ${e.message}`); await sleep(8000); }
+  const hosts = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.openstreetmap.fr/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+  // The public servers are often full. Four rounds, half a minute apart, before giving up.
+  for (let round = 0; round < 4; round++) {
+    for (const h of hosts) {
+      try {
+        const r = await fetch(h, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': 'pnw-fish-camp data build (github actions)' }, body: 'data=' + encodeURIComponent(q), signal: AbortSignal.timeout(200000) });
+        const text = await r.text();
+        if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 90));
+        let j; try { j = JSON.parse(text); } catch { throw new Error('not JSON: ' + text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 120)); }
+        if (!Array.isArray(j.elements) || j.elements.length < 200) throw new Error('only ' + (j.elements?.length ?? 0) + ' elements');
+        meta.osmHost = new URL(h).host;
+        return j.elements;
+      } catch (e) { if (round === 0 || round === 3) meta.notes.push(`overpass ${new URL(h).host}: ${e.message}`); }
+    }
+    await sleep(30000);
   }
   return [];
 }
@@ -163,6 +168,15 @@ async function main() {
     camps.push(c); add(c);
   }
   meta.mergedOsmIntoExisting = merged;
+
+  // OpenStreetMap down this run: keep the non-federal camps from the last good file rather than lose them.
+  if (!osm.length && existsSync(OUT)) {
+    try {
+      const prev = JSON.parse(await readFile(OUT, 'utf8')).filter(c => !c.id);
+      for (const p of prev) camps.push({ n: p.n, y: p.y, x: p.x, a: p.a, g: p.g, r: p.r, f: p.f, w: p.w });
+      meta.keptFromLastRun = prev.length;
+    } catch (e) { meta.notes.push('could not reuse last camps.json: ' + e.message); }
+  }
 
   const out = camps.map(c => {
     const st = stateOf(c.x, c.y);
