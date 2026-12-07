@@ -18,16 +18,19 @@ export async function resolveZip(zip: string): Promise<GeoHit> {
   return { lat: parseFloat(p.latitude), lng: parseFloat(p.longitude), label: `${p['place name']}, ${p['state abbreviation']} ${zip}` };
 }
 
-/** Place lookup inside Washington: our own function first, Nominatim direct as a fallback. */
+/** Place lookup inside Washington or Oregon: our own function first, Nominatim direct as a fallback. */
 export async function geocodePlace(q: string): Promise<GeoHit> {
   try { return await viaServer(q); } catch (e) { if (/No place called/i.test((e as Error).message)) throw e; }
-  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&q=${encodeURIComponent(q + ' Washington')}`;
-  const r = await fetch(url, { headers: { Accept: 'application/json' } });
+  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&addressdetails=1&countrycodes=us&viewbox=-124.9,49.1,-116.4,41.9&bounded=1&q=${encodeURIComponent(q)}`;
+  const r = await fetch(url, { headers: { Accept: 'application/json', 'Accept-Language': 'en' } });
   if (!r.ok) throw new Error('Place lookup failed. Check your signal and try again.');
   const j = await r.json();
-  const hit = j?.[0];
-  if (!hit) throw new Error(`No place called "${q}" in Washington`);
-  return { lat: parseFloat(hit.lat), lng: parseFloat(hit.lon), label: (hit.name || hit.display_name || q).split(',')[0] };
+  // The box also takes in a strip of Idaho, so the state on each hit decides, not the box.
+  type Hit = { lat: string; lon: string; name?: string; display_name?: string; address?: { state?: string } };
+  const hit = (Array.isArray(j) ? j as Hit[] : []).find(h => h?.address?.state === 'Washington' || h?.address?.state === 'Oregon');
+  if (!hit) throw new Error(`No place called "${q}" in Washington or Oregon`);
+  const name = (hit.name || hit.display_name || q).split(',')[0];
+  return { lat: parseFloat(hit.lat), lng: parseFloat(hit.lon), label: hit.address?.state === 'Oregon' ? `${name}, OR` : name };
 }
 
 export function locateMe(): Promise<GeoHit> {

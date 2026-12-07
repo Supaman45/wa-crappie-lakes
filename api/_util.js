@@ -1,4 +1,4 @@
-export const UA = 'WA-Fish-Finder/3.1 (+https://wa-crappie-lakes.vercel.app)';
+export const UA = 'PNW-Fish-Camp/3.14 (+https://wafishfinder.app)';
 
 export function json(res, body, maxAge = 1800, status = 200) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');

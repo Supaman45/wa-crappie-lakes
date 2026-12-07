@@ -466,3 +466,11 @@ No app change. Two guardrails, plus a security pass before the crew gets invites
 - REVIEW.md at the repo root lists what a reviewer must check: RLS and owner-only writes, the invite gate, no lost catches, permanent lake slugs, no secrets in a public repo, cron and push auth, and the per-change checks (build, version, spec, offline, 390 px, tokens, no innerHTML). CLAUDE.md points to it.
 - A scheduled task, "PNW Fish Camp weekly checkup", runs Thursdays at 7:35 pm Pacific in a fresh cloud session. It builds main, checks the live deploy and runtime errors, calls the app's own /api endpoints (which exercise the WDFW and tribal sources), checks the Oregon lakes Action, and reads the Supabase security advisors. It changes nothing and reports.
 - Security pass findings, Dec 7. Clean: RLS on all 9 tables, writes owner-only, trigger functions not callable from the API, no secrets in git history, 0 npm audit findings, cron writes need the secret. Open items waiting on Seri: the GitHub repo is public and holds his email in two files, storage buckets have no size or file-type limit, any signed-in user can create invite codes, leaked-password protection is off, an unused public bucket named star exists. Also found: /api/geocode is boxed to Washington, so Oregon place names do not resolve.
+
+## v3.14.1: place search finds Oregon (Dec 7, 2026)
+
+Found in the Dec 7 security pass. Oregon lakes arrived in v3.13.0 but the place lookup stayed boxed to Washington, so typing "Bend" as a start point found nothing. ZIP codes and Near me always worked.
+
+- /api/geocode and the in-app fallback now search a box that covers Washington and Oregon. The box also takes in a strip of Idaho, so the lookup reads the state on each result and keeps only Washington or Oregon. Oregon results are labeled with ", OR" because Salem, Vancouver and Aurora exist on both sides of the river.
+- The lookup's User-Agent no longer carries a personal email address. The repo is public. It now names the app and wafishfinder.app.
+- Reviewed against REVIEW.md by a separate agent before shipping. It caught the Idaho strip and a loose "Oregon" text match, both fixed. It also flagged the email in the push setup file, which is on a branch waiting for a yes.
