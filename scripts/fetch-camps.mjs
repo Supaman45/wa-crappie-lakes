@@ -73,13 +73,15 @@ async function stateFinder() {
 }
 
 async function osmCamps() {
-  const q = `[out:json][timeout:240];(area["ISO3166-2"="US-WA"];area["ISO3166-2"="US-OR"];)->.a;nwr["tourism"="camp_site"](area.a);out center tags;`;
+  // A plain box, not state areas: area lookups time out on the public servers. The state outlines below trim the box.
+  const q = `[out:json][timeout:180];nwr["tourism"="camp_site"](${BOX.s},${BOX.w},${BOX.n},${BOX.e});out center tags;`;
   const hosts = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
   for (let round = 0; round < 2; round++) for (const h of hosts) {
     try {
       const r = await fetch(h, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': 'pnw-fish-camp data build (github actions)' }, body: 'data=' + encodeURIComponent(q) });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const j = await r.json();
+      const text = await r.text();
+      if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 160));
+      let j; try { j = JSON.parse(text); } catch { throw new Error('not JSON: ' + text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 200)); }
       if (!Array.isArray(j.elements) || j.elements.length < 200) throw new Error('only ' + (j.elements?.length ?? 0) + ' elements');
       return j.elements;
     } catch (e) { meta.notes.push(`overpass ${new URL(h).host}: ${e.message}`); await sleep(8000); }
