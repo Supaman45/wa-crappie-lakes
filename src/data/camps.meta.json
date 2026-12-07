@@ -1,33 +1,30 @@
 {
- "at": "2026-12-07T08:48:05.849Z",
- "notes": [
-  "overpass overpass-api.de: HTTP 502 # 502 Gateway Timeout This Overpass API server is currently at capacity. All query workers",
-  "overpass maps.mail.ru: HTTP 504  504 Gateway Time-out 504 Gateway Time-out nginx "
- ],
- "osmHost": "overpass.openstreetmap.fr",
+ "at": "2026-12-07T08:49:40.500Z",
+ "notes": [],
+ "osmHost": "overpass-api.de",
  "ridbGroupFromSites": 118,
  "osmRaw": 4186,
  "ridbRaw": 571,
- "mergedOsmIntoExisting": 663,
- "total": 1740,
+ "mergedOsmIntoExisting": 628,
+ "total": 1681,
  "byState": {
-  "WA": 814,
-  "OR": 926
+  "WA": 773,
+  "OR": 908
  },
  "byAgency": {
-  "unknown": 652,
-  "Private": 64,
-  "State": 163,
-  "County": 62,
-  "USFS": 622,
+  "unknown": 618,
+  "State": 155,
+  "County": 60,
+  "USFS": 620,
   "BLM": 78,
+  "Private": 54,
   "USACE": 27,
-  "NPS": 70,
+  "NPS": 67,
   "FWS": 1,
   "BOR": 1
  },
- "group": 225,
- "reservable": 530,
+ "group": 213,
+ "reservable": 526,
  "withBookingId": 547,
- "free": 107
+ "free": 104
 }
