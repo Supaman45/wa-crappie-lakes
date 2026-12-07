@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-07T08:42:52.855Z",
+ "notes": [
+  "overpass overpass-api.de: HTTP 502",
+  "overpass overpass.kumi.systems: Unexpected token '<', \"<?xml vers\"... is not valid JSON",
+  "overpass overpass.private.coffee: Unexpected token '<', \"<?xml vers\"... is not valid JSON",
+  "overpass overpass-api.de: HTTP 502",
+  "overpass overpass.kumi.systems: Unexpected token '<', \"<?xml vers\"... is not valid JSON",
+  "overpass overpass.private.coffee: Unexpected token '<', \"<?xml vers\"... is not valid JSON"
+ ],
+ "ridbGroupFromSites": 122,
+ "osmRaw": 0,
+ "ridbRaw": 670,
+ "mergedOsmIntoExisting": 0,
+ "total": 641,
+ "byState": {
+  "WA": 215,
+  "OR": 426
+ },
+ "byAgency": {
+  "USFS": 533,
+  "BLM": 44,
+  "NPS": 44,
+  "USACE": 19,
+  "BOR": 1
+ },
+ "group": 181,
+ "reservable": 577,
+ "withBookingId": 641,
+ "free": 0
+}
