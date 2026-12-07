@@ -22,7 +22,7 @@ export function missingEnv() {
 let configured = false;
 function configure() {
   if (configured) return;
-  webpush.setVapidDetails(process.env.VAPID_SUBJECT || 'mailto:strong.serimon@gmail.com', process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
+  webpush.setVapidDetails(process.env.VAPID_SUBJECT || 'https://wafishfinder.app', process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
   configured = true;
 }
 
