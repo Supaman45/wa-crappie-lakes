@@ -35,7 +35,7 @@ Vite + React 18 + TypeScript, Leaflet, Supabase (project `ptdsxxttsyfczoacyyqg`:
 
 - `src/features/<tab>/` one folder per tab (lakes, creeks, plan, log, more, trip, map, hikes, auth). Tabs other than Lakes and their sheets are lazy-loaded in `src/App.tsx`.
 - `src/domain/` pure logic, no React: scoring, boat fit, coast rules, river schedules, catch record card. Prefer adding logic here and testing it with plain node.
-- `src/api/` network clients. `src/store/` Zustand stores. `src/data/` baked datasets (`lakes.json` is 1,733 WDFW lakes, regenerate per `docs/SPEC.md` v3.2.0. `lakes-or.json` is about 900 Oregon lakes built by the `Oregon lakes data` GitHub Action from `scripts/fetch-oregon-lakes.mjs`, monthly or on demand. The sandbox cannot reach ODFW, so never hand-edit it.).
+- `src/api/` network clients. `src/store/` Zustand stores. `src/data/` baked datasets (`lakes.json` is 1,733 WDFW lakes, regenerate per `docs/SPEC.md` v3.2.0. `lakes-or.json` is about 900 Oregon lakes built by the `Oregon lakes data` GitHub Action from `scripts/fetch-oregon-lakes.mjs`, monthly or on demand. The sandbox cannot reach ODFW, so never hand-edit it. `camps.json` is about 1,700 campgrounds built the same way by the `Campground data` Action from `scripts/fetch-camps.mjs`, with run notes in `camps.meta.json`.).
 - `api/` Vercel functions: rules, plants, escapement, coast, river, geocode, watch (daily cron), push.
 
 ## Database rules

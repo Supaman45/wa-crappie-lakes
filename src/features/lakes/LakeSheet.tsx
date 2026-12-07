@@ -21,6 +21,8 @@ import { trailsNear, sacLabel, type Trail } from '@/api/trails';
 import { pairHikes, type Hike } from '@/domain/hikes';
 import { useHikes } from '@/features/hikes/store';
 import { QuickCatch, TripBar, type QuickWater } from '@/features/log/QuickCatch';
+import { loadCamps, campLink, campSub } from '@/data/camps';
+import { campsNear, type Camp } from '@/domain/tripFinder';
 
 const ODFW_STOCKING = 'https://myodfw.com/fishing/species/trout/stocking-schedule';
 const ODFW_REPORTS = 'https://myodfw.com/fishing/zones';
@@ -58,6 +60,13 @@ export function LakeSheet({ lake }: { lake: Lake }) {
 
   // Trails only load when you ask for them. Opening a lake should not fire an Overpass query.
   const wantTrails = lake.kind === 'high' || !lake.ramp;
+  const [camps, setCamps] = useState<{ camp: Camp; edge: number }[]>([]);
+  useEffect(() => {
+    let live = true;
+    setCamps([]);
+    if (lake.kind === 'lowland') loadCamps().then(all => { if (live) setCamps(campsNear(lake, all)); }).catch(() => { /* the section just stays hidden */ });
+    return () => { live = false; };
+  }, [lake]);
   const [askedTrails, setAskedTrails] = useState(false);
   const [trails, setTrails] = useState<{ status: 'idle' | 'loading' | 'ok' | 'err'; hikes: Hike[]; near: Trail[] }>({ status: 'idle', hikes: [], near: [] });
   useEffect(() => { setAskedTrails(false); setTrails({ status: 'idle', hikes: [], near: [] }); }, [lake.slug]);
@@ -247,6 +256,30 @@ export function LakeSheet({ lake }: { lake: Lake }) {
         {myPlants.length > 0 && <div className="list">{myPlants.map((p, i) => <PlantRow key={i} p={p} />)}</div>}
         {myPlants.length === 0 && <div className="note">{plantsStatus === 'err' ? 'Could not load the WDFW stocking report.' : plantsStatus === 'loading' ? 'Loading the WDFW stocking report' : 'No trout plant listed for this lake in the recent WDFW report.'}</div>}
       </div>}
+
+      {camps.length > 0 && (
+        <div className="section">
+          <h3>Camps nearby <small>{camps.length} closest</small></h3>
+          <div className="list">
+            {camps.map(({ camp, edge }) => {
+              const link = campLink(camp);
+              return (
+                <div key={`${camp.name}${camp.lat}`} className="item" style={{ cursor: 'default' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <div className="nm">{camp.name}</div>
+                    <div className="sub">{[edge < 0.6 ? 'on the water' : `about ${edge.toFixed(1)} mi from the lake`, campSub(camp)].filter(Boolean).join(' · ')}</div>
+                    <div className="row" style={{ gap: 8, marginTop: 6, flexWrap: 'wrap' }}>
+                      <a className="btn sm" href={dirUrl(camp.lat, camp.lng)} target="_blank" rel="noopener noreferrer"><Icon name="external" size={14} />Directions</a>
+                      {link && <a className="btn sm ghost" href={link} target="_blank" rel="noopener noreferrer"><Icon name="external" size={14} />{camp.ridbId ? 'Recreation.gov' : 'Website'}</a>}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="note" style={{ marginTop: 6 }}>Distances are from the edge of the lake, estimated from its size. Camps can be closed for the season.</div>
+        </div>
+      )}
 
       <div className="section">
         <h3>My tags</h3>

@@ -480,3 +480,16 @@ Found in the Dec 7 security pass. Oregon lakes arrived in v3.13.0 but the place 
 - Migration `catch_photos_size_and_type_limits`: the catch-photos bucket now rejects files over 10 MB and anything that is not a JPEG, PNG, WebP or HEIC image. The bucket was empty and the app uploads compressed JPEGs, so nothing existing is affected. Advisors rerun after: no new findings.
 - Branch `fix/push-contact` replaces the hard-coded email in the push setup fallback with the site address. It touches push, so it waits for Seri's yes before merging.
 - Still open: make the GitHub repo private (owner-only setting), leaked-password protection (Supabase dashboard), who may create invite codes, and the `star` bucket, which holds one HTML file from Aug 10 and was left alone.
+
+## v3.15.0: trip finder and campgrounds (Dec 7, 2026)
+
+Seri picked a direction from three mockups (trip card, trip finder, day by day): the finder first, the shared trip card after. This release is the finder and the campground data under it.
+
+- Campground data. scripts/fetch-camps.mjs runs in a GitHub Action (.github/workflows/camps.yml, on script change, the 5th of each month, or by hand) and commits src/data/camps.json: 1,681 drive-in campgrounds in Washington and Oregon. Sources: OpenStreetMap camp sites through Overpass (state parks, county parks, Forest Service, BLM, private) and the federal RIDB export behind Recreation.gov (booking id, reservable flag, and group sites read from the campsite list). Lookouts, cabins, hike-in and boat-in camps, member camps and nameless pads are dropped. Run notes land in camps.meta.json. If OpenStreetMap is down on a run, the script keeps the non-federal camps from the last good file.
+- Trip finder. Plan has a new first segment, Trips: "Where should the crew go?" Pick how far to drive (2, 4, 6 hours or any), the fish, and must-haves (group camp, boat ramp, reservable, free camping). It returns up to 8 trips, each a lake of 25 acres or more paired with the best campground within reach of its shore, ranked 1 to 99. Tap a trip for the camp, a backup water near the same camp, anything to check first, and buttons for the lake, camp directions and Recreation.gov or the camp website. Choices are remembered on the phone.
+- Scoring lives in src/domain/tripFinder.ts, pure and tested with plain node against the real lake and camp files. Fish up to 38, lake size up to 14, camp distance up to 18, each must-have plus or minus, drive up to 12. One trip per camp and no two trips within 4 miles. Drive time is an estimate: straight-line miles times 1.3 at 50 mph, and the screen says so.
+- Lake sheet: a Camps nearby section lists the 3 closest campgrounds with directions and booking links.
+- Honest gaps, stated on screen: Oregon lakes have no ramp data, fees are unknown for most camps, camps can be closed for the season, and camp distance is measured from an estimated shoreline.
+- Camps load in their own chunk (177 KB, 40 KB gzipped) the first time Trips or a lake sheet needs them.
+
+Next: the shared trip card (crew, gear, Oregon license check). It needs new database tables, so it goes on a branch for Seri's yes.

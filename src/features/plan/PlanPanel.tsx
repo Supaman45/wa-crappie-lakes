@@ -14,25 +14,27 @@ import { Score, Empty } from '@/components/ui';
 import { RiversPlan } from '@/features/plan/RiversPlan';
 import { HikesPlan } from '@/features/plan/HikesPlan';
 import { CoastWatch } from '@/features/plan/CoastWatch';
+import { TripFinder } from '@/features/plan/TripFinder';
 
-type Mode = 'lakes' | 'rivers' | 'hikes' | 'surf';
+type Mode = 'trips' | 'lakes' | 'rivers' | 'hikes' | 'surf';
 
 const EMPTY_STATS: LogStats = { visits: 0, catches: 0, sp: {}, top: null, lastDate: null };
 
 export function PlanPanel() {
-  const [mode, setModeState] = useState<Mode>(() => { const m = lsGet('wff-plan-mode') as Mode | null; return m && ['lakes', 'rivers', 'hikes', 'surf'].includes(m) ? m : 'lakes'; });
+  const [mode, setModeState] = useState<Mode>(() => { const m = lsGet('wff-plan-mode') as Mode | null; return m && ['trips', 'lakes', 'rivers', 'hikes', 'surf'].includes(m) ? m : 'lakes'; });
   const setMode = (m: Mode) => { lsSet('wff-plan-mode', m); setModeState(m); };
   return (
     <div>
       <div style={{ padding: '12px 0 4px' }}>
         <div className="modebar wrap" style={{ boxShadow: 'none' }} role="tablist">
+          <button type="button" role="tab" aria-selected={mode === 'trips'} className={mode === 'trips' ? 'on' : ''} onClick={() => setMode('trips')}>Trips</button>
           <button type="button" role="tab" aria-selected={mode === 'lakes'} className={mode === 'lakes' ? 'on' : ''} onClick={() => setMode('lakes')}>Lakes</button>
           <button type="button" role="tab" aria-selected={mode === 'rivers'} className={mode === 'rivers' ? 'on' : ''} onClick={() => setMode('rivers')}>Rivers</button>
           <button type="button" role="tab" aria-selected={mode === 'hikes'} className={mode === 'hikes' ? 'on' : ''} onClick={() => setMode('hikes')}>Hikes</button>
           <button type="button" role="tab" aria-selected={mode === 'surf'} className={mode === 'surf' ? 'on' : ''} onClick={() => setMode('surf')}>Surf</button>
         </div>
       </div>
-      {mode === 'lakes' ? <LakesPlan /> : mode === 'rivers' ? <RiversPlan /> : mode === 'hikes' ? <HikesPlan /> : <SurfPlan />}
+      {mode === 'trips' ? <TripFinder /> : mode === 'lakes' ? <LakesPlan /> : mode === 'rivers' ? <RiversPlan /> : mode === 'hikes' ? <HikesPlan /> : <SurfPlan />}
     </div>
   );
 }
