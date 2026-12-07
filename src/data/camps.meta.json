@@ -1,31 +1,33 @@
 {
- "at": "2026-12-07T08:46:18.972Z",
+ "at": "2026-12-07T08:48:05.849Z",
  "notes": [
-  "overpass overpass-api.de: HTTP 502 # 502 Gateway Timeout This Overpass API server is currently at capacity. All query workers are busy and the request queue is full. ## What to do Retry your requ",
-  "overpass overpass.kumi.systems: not JSON:  OSM3S Response The data included in this document is from www.openstreetmap.org. The data is made available under ODbL. Error : runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_o",
-  "overpass overpass.private.coffee: not JSON:  OSM3S Response The data included in this document is from www.openstreetmap.org. The data is made available under ODbL. Error : runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_o",
-  "overpass overpass-api.de: HTTP 502 # 502 Gateway Timeout This Overpass API server is currently at capacity. All query workers are busy and the request queue is full. ## What to do Retry your requ",
-  "overpass overpass.kumi.systems: not JSON:  OSM3S Response The data included in this document is from www.openstreetmap.org. The data is made available under ODbL. Error : runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_o",
-  "overpass overpass.private.coffee: not JSON:  OSM3S Response The data included in this document is from www.openstreetmap.org. The data is made available under ODbL. Error : runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_o"
+  "overpass overpass-api.de: HTTP 502 # 502 Gateway Timeout This Overpass API server is currently at capacity. All query workers",
+  "overpass maps.mail.ru: HTTP 504  504 Gateway Time-out 504 Gateway Time-out nginx "
  ],
+ "osmHost": "overpass.openstreetmap.fr",
  "ridbGroupFromSites": 118,
- "osmRaw": 0,
+ "osmRaw": 4186,
  "ridbRaw": 571,
- "mergedOsmIntoExisting": 0,
- "total": 547,
+ "mergedOsmIntoExisting": 663,
+ "total": 1740,
  "byState": {
-  "WA": 194,
-  "OR": 353
+  "WA": 814,
+  "OR": 926
  },
  "byAgency": {
-  "USFS": 441,
-  "BLM": 44,
-  "NPS": 44,
-  "USACE": 17,
+  "unknown": 652,
+  "Private": 64,
+  "State": 163,
+  "County": 62,
+  "USFS": 622,
+  "BLM": 78,
+  "USACE": 27,
+  "NPS": 70,
+  "FWS": 1,
   "BOR": 1
  },
- "group": 179,
- "reservable": 484,
+ "group": 225,
+ "reservable": 530,
  "withBookingId": 547,
- "free": 0
+ "free": 107
 }
